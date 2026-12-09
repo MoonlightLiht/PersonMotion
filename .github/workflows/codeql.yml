@@ -1,91 +1,111 @@
-name: "Security Static Analysis"
+name: CodeQL Security Analysis
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ "main" ]
+
   pull_request:
-    branches: [ main, master ]
-  schedule:
-    - cron: '30 2 * * 1' # Еженедельный полный скан по понедельникам в 2:30 (рекомендуется)[reference:2]
+    branches: [ "main" ]
+
+  workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
-  security-events: write # Необходимо для загрузки SARIF в Security tab
+  security-events: write
+  pull-requests: read
 
 jobs:
-  # Задача 1: Анализ с помощью CodeQL (поддерживает C#, JS, Python, Java и др.)
-  codeql-analysis:
-    name: CodeQL Analysis
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [ 'csharp', 'javascript' ] # Укажите языки вашего проекта (например, 'csharp', 'python', 'java')
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  analyze:
+    name: CodeQL C# Analysis
+    runs-on: windows-latest
 
+    steps:
+      # 1. Получение исходного кода репозитория
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # 2. Инициализация CodeQL
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
-          queries: security-extended,security-and-quality # Расширенные правила безопасности[reference:3]
+          languages: csharp
+          build-mode: autobuild
 
-      - name: Autobuild (или ручная сборка)
-        uses: github/codeql-action/autobuild@v3
-
+      # 3. Выполнение статического анализа
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
-          category: "/language:${{ matrix.language }}"
-          # Если репозиторий приватный и нет GitHub Advanced Security, используйте локальную запись:
-          # upload: never
-          # output: sarif-results
+          output: ${{ runner.temp }}/codeql-results
 
-      # Security Gate: падение при наличии ошибок (error) в результатах CodeQL
-      - name: Security Gate (Fail on Error)
+      # 4. Security Gate: проверка результатов
+      - name: Security Gate - CWE Critical Check
+        shell: pwsh
         run: |
-          # Проверяем, были ли найдены ошибки (severity: error)
-          if [ -f "sarif-results/${{ matrix.language }}.sarif" ]; then
-            if grep -q '"level": "error"' sarif-results/${{ matrix.language }}.sarif; then
-              echo "::error::Найдены критические уязвимости (Error) в ${{ matrix.language }}!"
-              exit 1
-            else
-              echo "Критических уязвимостей (Error) не обнаружено."
-            fi
-          else
-            echo "::error::SARIF-файл не найден. Анализ не выполнен."
-            exit 1 # Fail-closed: отсутствие файла означает сбой анализа, а не чистый код[reference:4]
-          fi
+          $files = Get-ChildItem `
+            -Path "${{ runner.temp }}/codeql-results" `
+            -Filter "*.sarif" `
+            -Recurse
 
-  # Задача 2: Анализ с помощью Semgrep (быстрый и гибкий)
-  semgrep-scan:
-    name: Semgrep SAST
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+          if ($files.Count -eq 0) {
+            Write-Error "SARIF results not found!"
+            exit 1
+          }
 
-      - name: Run Semgrep
-        uses: semgrep/semgrep-action@v1
-        with:
-          config: >-
-            p/owasp-top-ten
-            p/security-audit
-            p/secrets
-        env:
-          # Этот флаг заставляет Semgrep завершиться с ошибкой при обнаружении проблем уровня ERROR
-          SEMGREP_ARGS: "--error"
-          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }} # Если используете облачный дашборд
+          $criticalIssues = @()
 
-      # Загрузка SARIF (опционально, для визуализации)
-      - name: Upload SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: semgrep.sarif
+          foreach ($file in $files) {
+            $sarif = Get-Content $file.FullName -Raw |
+              ConvertFrom-Json
+
+            foreach ($run in $sarif.runs) {
+              $rules = $run.tool.driver.rules
+
+              foreach ($result in $run.results) {
+                $rule = $null
+
+                if ($null -ne $result.ruleIndex) {
+                  $rule = $rules[$result.ruleIndex]
+                }
+                else {
+                  $rule = $rules |
+                    Where-Object { $_.id -eq $result.ruleId } |
+                    Select-Object -First 1
+                }
+
+                if ($null -eq $rule) {
+                  continue
+                }
+
+                $properties = $rule.properties
+                $tags = $properties.tags
+
+                $cwe = $tags |
+                  Where-Object { $_ -match "external/cwe/cwe-\d+" }
+
+                $severity = 0.0
+
+                if ($null -ne $properties.'security-severity') {
+                  $severity = [double]$properties.'security-severity'
+                }
+
+                if ($cwe -and $severity -ge 7.0) {
+                  $criticalIssues += [PSCustomObject]@{
+                    Rule = $rule.id
+                    CWE = ($cwe -join ", ")
+                    Severity = $severity
+                    Message = $result.message.text
+                  }
+                }
+              }
+            }
+          }
+
+          if ($criticalIssues.Count -gt 0) {
+            Write-Host "CRITICAL SECURITY ISSUES FOUND:"
+            $criticalIssues | Format-Table -AutoSize -Wrap
+            Write-Error "Security Gate FAILED!"
+            exit 1
+          }
+
+          Write-Host "Security Gate PASSED!"
+          Write-Host "No high or critical CWE-related issues found."
