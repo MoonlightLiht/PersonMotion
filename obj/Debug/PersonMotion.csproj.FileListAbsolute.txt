@@ -1,0 +1,15 @@
+C:\Users\Thunderobot\source\repos\PersonMotion\bin\Debug\PersonMotion.exe.config
+C:\Users\Thunderobot\source\repos\PersonMotion\bin\Debug\PersonMotion.exe
+C:\Users\Thunderobot\source\repos\PersonMotion\bin\Debug\PersonMotion.pdb
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.csproj.AssemblyReference.cache
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\MainWindow.g.cs
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\App.g.cs
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion_MarkupCompile.cache
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion_MarkupCompile.lref
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\MainWindow.baml
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.g.resources
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.Properties.Resources.resources
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.csproj.GenerateResource.cache
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.csproj.CoreCompileInputs.cache
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.exe
+C:\Users\Thunderobot\source\repos\PersonMotion\obj\Debug\PersonMotion.pdb

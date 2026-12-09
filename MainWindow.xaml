@@ -1,0 +1,31 @@
+﻿<Window x:Class="PersonMotion.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PersonMotion"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Canvas x:Name="canvas1" Margin="31,175,31,0" Background="LavenderBlush"  MouseDown="Canvas_MouseDown" KeyDown="Canvas_KeyDown" />
+
+        <Menu x:Name="menu" VerticalAlignment="Top" Background="LightGray" Height="23.28" FontSize="16">
+            <MenuItem x:Name="fileMenu" Header="Файл">
+                <MenuItem x:Name="saveFileMenu" Header="Сохранить" Click="saveFileMenuItem_Click"/>
+                <!-- Header="Экспорт" -->
+                <!-- <MenuItem x:Name="importFileMenu" Header="Имопртировать" Click="importFileMenuItem_Click"/> -->
+            </MenuItem>
+            <MenuItem x:Name="clearScreen" Header="Очистка" Click="clearScreenMenuItem_Click"/>
+            <MenuItem x:Name="startMotion" Header="Начать движение" Click="startMotionMenuItem_Click"/>
+            <MenuItem x:Name="speedMenu" Header="Скорость">
+                <TextBox x:Name="setSpeed" Width="150" LostFocus="textBox_LostFocus"/>
+            </MenuItem>
+            <MenuItem x:Name="accelerationMenu" Header="Ускорение">
+                <TextBox x:Name="setAcceleration" Width="150" LostFocus="textBox_LostFocus"/>
+            </MenuItem>
+            <MenuItem x:Name="help" Header="Справка" Click="helpMenuItem_Click"/>
+            <MenuItem x:Name="support" Header="Информация о расчете" Click="supportMenuItem_Click"/>
+            <MenuItem x:Name="exit" Header="Выход" Click="exitMenuItem_Click"/>
+        </Menu>
+    </Grid>
+</Window>

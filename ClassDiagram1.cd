@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="PersonMotion.Extensions" Collapsed="true">
+    <Position X="3.25" Y="2.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAABAEAAAAAAAAAABAAAAAQAAA=</HashCode>
+      <FileName>Extensions.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="PersonMotion.Human" Collapsed="true">
+    <Position X="7.25" Y="1" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAIAAIAAAAFAAAAAAAAAAAAAgAAgAAAQAAEAAA=</HashCode>
+      <FileName>Human.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="PersonMotion.JumpMotion" Collapsed="true">
+    <Position X="5.5" Y="4.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAIAAAAAEAACAQEAAAABEAAAABAIAAAAAAAACAAAA=</HashCode>
+      <FileName>JumpMotion.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="PersonMotion.LinearMotion" Collapsed="true">
+    <Position X="8.5" Y="4.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAACABAAAAAAAAAAAAAAAAAgAAAACAAAg=</HashCode>
+      <FileName>LinearMotion.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="PersonMotion.Motion" Collapsed="true">
+    <Position X="7.25" Y="2.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAACAAAABAAAABgAAAAEACAAAEAACACQA=</HashCode>
+      <FileName>Motion.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="PersonMotion.MainWindow" Collapsed="true">
+    <Position X="3.25" Y="1" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQBAiBAAAQAAAQgAUAAAACAgEgAAQQAABAhyACAAAg=</HashCode>
+      <FileName>MainWindow.xaml.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Struct Name="PersonMotion.Point" Collapsed="true">
+    <Position X="9" Y="2.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AgBAAAAAAAAAAAAEAAKAAgAAAAAAAAAAAAAAAAAAZyA=</HashCode>
+      <FileName>Point.cs</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Enum Name="PersonMotion.Progress" Collapsed="true">
+    <Position X="5.5" Y="2.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAAAKEAAAAAAAAAAAAAAAAAAAACAAAAAAAAABA=</HashCode>
+      <FileName>Motion.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

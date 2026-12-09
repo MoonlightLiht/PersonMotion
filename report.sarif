@@ -1,0 +1,276 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [],
+      "tool": {
+        "driver": {
+          "name": "PVS-Studio",
+          "semanticVersion": "8.01.112455.52",
+          "informationUri": "https://pvs-studio.com",
+          "rules": [
+            {
+              "id": "V3095",
+              "name": "RuleV3095",
+              "help": {
+                "text": "https://pvs-studio.com/en/docs/warnings/v3095/"
+              },
+              "helpUri": "https://pvs-studio.com/en/docs/warnings/v3095/",
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-476"
+                ]
+              }
+            },
+            {
+              "id": "V3072",
+              "name": "RuleV3072",
+              "help": {
+                "text": "https://pvs-studio.com/en/docs/warnings/v3072/"
+              },
+              "helpUri": "https://pvs-studio.com/en/docs/warnings/v3072/"
+            },
+            {
+              "id": "V3024",
+              "name": "RuleV3024",
+              "help": {
+                "text": "https://pvs-studio.com/en/docs/warnings/v3024/"
+              },
+              "helpUri": "https://pvs-studio.com/en/docs/warnings/v3024/",
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-682"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "V3095",
+          "message": {
+            "text": "The 'workbook' object was used before it was verified against null. Check lines: 273, 283."
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "startLine": 273,
+                  "endLine": 273
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "message": {
+                "text": "The 'workbook' object was used before it was verified against null. Check lines: 273, 283."
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "endLine": 273,
+                  "startLine": 273
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "The 'workbook' object was used before it was verified against null. Check lines: 273, 283."
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "endLine": 283,
+                  "startLine": 283
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3072",
+          "message": {
+            "text": "The 'MainWindow' class containing IDisposable members does not itself implement IDisposable. Inspect: timer."
+          },
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "startLine": 20,
+                  "endLine": 20
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "message": {
+                "text": "The 'MainWindow' class containing IDisposable members does not itself implement IDisposable. Inspect: timer."
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "endLine": 20,
+                  "startLine": 20
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "The 'MainWindow' class containing IDisposable members does not itself implement IDisposable. Inspect: timer."
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "endLine": 36,
+                  "startLine": 36
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3024",
+          "message": {
+            "text": "An odd precise comparison: acceleration == 0. Consider using a comparison with defined precision: Math.Abs(A - B) < Epsilon."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "startLine": 314,
+                  "endLine": 314
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3024",
+          "message": {
+            "text": "An odd precise comparison: speed == 0. Consider using a comparison with defined precision: Math.Abs(A - B) < Epsilon."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "startLine": 314,
+                  "endLine": 314
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3024",
+          "message": {
+            "text": "An odd precise comparison: acceleration == 0. Consider using a comparison with defined precision: Math.Abs(A - B) < Epsilon."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "startLine": 334,
+                  "endLine": 334
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3024",
+          "message": {
+            "text": "An odd precise comparison: speed == 0. Consider using a comparison with defined precision: Math.Abs(A - B) < Epsilon."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/MainWindow.xaml.cs"
+                },
+                "region": {
+                  "startLine": 334,
+                  "endLine": 334
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3024",
+          "message": {
+            "text": "An odd precise comparison: left.X == right.X. Consider using a comparison with defined precision: Math.Abs(A - B) < Epsilon."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/Point.cs"
+                },
+                "region": {
+                  "startLine": 61,
+                  "endLine": 61
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "V3024",
+          "message": {
+            "text": "An odd precise comparison: left.Y == right.Y. Consider using a comparison with defined precision: Math.Abs(A - B) < Epsilon."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file://C:/Users/Thunderobot/source/repos/PersonMotion/Point.cs"
+                },
+                "region": {
+                  "startLine": 61,
+                  "endLine": 61
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
