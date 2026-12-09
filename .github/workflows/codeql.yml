@@ -1,3 +1,4 @@
+
 name: CodeQL Security Analysis
 
 on:
@@ -20,24 +21,38 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      # 1. Получение исходного кода репозитория
+      # 1. Получение исходного кода
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
-      # 2. Инициализация CodeQL
+      # 2. Подготовка MSBuild
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # 3. Инициализация CodeQL
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: csharp
-          build-mode: autobuild
+          build-mode: manual
 
-      # 3. Выполнение статического анализа
+      # 4. Ручная сборка WPF-приложения
+      - name: Build PersonMotion
+        shell: pwsh
+        run: |
+          msbuild .\PersonMotion.sln `
+            /t:Rebuild `
+            /p:Configuration=Release `
+            '/p:Platform=Any CPU' `
+            /m
+
+      # 5. Выполнение статического анализа
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
           output: ${{ runner.temp }}/codeql-results
 
-      # 4. Security Gate: проверка результатов
+      # 6. Проверка CWE (Security Gate)
       - name: Security Gate - CWE Critical Check
         shell: pwsh
         run: |
@@ -76,16 +91,15 @@ jobs:
                   continue
                 }
 
-                $properties = $rule.properties
-                $tags = $properties.tags
+                $tags = $rule.properties.tags
 
                 $cwe = $tags |
                   Where-Object { $_ -match "external/cwe/cwe-\d+" }
 
                 $severity = 0.0
 
-                if ($null -ne $properties.'security-severity') {
-                  $severity = [double]$properties.'security-severity'
+                if ($null -ne $rule.properties.'security-severity') {
+                  $severity = [double]$rule.properties.'security-severity'
                 }
 
                 if ($cwe -and $severity -ge 7.0) {
@@ -101,7 +115,7 @@ jobs:
           }
 
           if ($criticalIssues.Count -gt 0) {
-            Write-Host "CRITICAL SECURITY ISSUES FOUND:"
+            Write-Host "SECURITY ISSUES FOUND:"
             $criticalIssues | Format-Table -AutoSize -Wrap
             Write-Error "Security Gate FAILED!"
             exit 1
