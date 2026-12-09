@@ -1,0 +1,91 @@
+name: "Security Static Analysis"
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: '30 2 * * 1' # Еженедельный полный скан по понедельникам в 2:30 (рекомендуется)[reference:2]
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write # Необходимо для загрузки SARIF в Security tab
+
+jobs:
+  # Задача 1: Анализ с помощью CodeQL (поддерживает C#, JS, Python, Java и др.)
+  codeql-analysis:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'csharp', 'javascript' ] # Укажите языки вашего проекта (например, 'csharp', 'python', 'java')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended,security-and-quality # Расширенные правила безопасности[reference:3]
+
+      - name: Autobuild (или ручная сборка)
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+          # Если репозиторий приватный и нет GitHub Advanced Security, используйте локальную запись:
+          # upload: never
+          # output: sarif-results
+
+      # Security Gate: падение при наличии ошибок (error) в результатах CodeQL
+      - name: Security Gate (Fail on Error)
+        run: |
+          # Проверяем, были ли найдены ошибки (severity: error)
+          if [ -f "sarif-results/${{ matrix.language }}.sarif" ]; then
+            if grep -q '"level": "error"' sarif-results/${{ matrix.language }}.sarif; then
+              echo "::error::Найдены критические уязвимости (Error) в ${{ matrix.language }}!"
+              exit 1
+            else
+              echo "Критических уязвимостей (Error) не обнаружено."
+            fi
+          else
+            echo "::error::SARIF-файл не найден. Анализ не выполнен."
+            exit 1 # Fail-closed: отсутствие файла означает сбой анализа, а не чистый код[reference:4]
+          fi
+
+  # Задача 2: Анализ с помощью Semgrep (быстрый и гибкий)
+  semgrep-scan:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/owasp-top-ten
+            p/security-audit
+            p/secrets
+        env:
+          # Этот флаг заставляет Semgrep завершиться с ошибкой при обнаружении проблем уровня ERROR
+          SEMGREP_ARGS: "--error"
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }} # Если используете облачный дашборд
+
+      # Загрузка SARIF (опционально, для визуализации)
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
