@@ -34,7 +34,7 @@ jobs:
         uses: github/codeql-action/init@v4
         with:
           languages: csharp
-          build-mode: manual
+          build-mode: none
 
       # 4. Ручная сборка WPF-приложения
       - name: Build PersonMotion
