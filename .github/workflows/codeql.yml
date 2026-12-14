@@ -49,4 +49,57 @@ jobs:
           sarif_file: codeql-results/
           category: codeql
 
-      
+      # 5. Security Gate: проверка CWE
+      - name: Security Gate (CWE check)
+        shell: bash
+        run: |
+          set -e
+
+          SARIF_FILE=$(find ./codeql-results -name "*.sarif" -print -quit)
+
+          if [ -z "$SARIF_FILE" ] || [ ! -f "$SARIF_FILE" ]; then
+            echo "::error::SARIF file not found"
+            exit 1
+          fi
+
+          echo "Используем SARIF: $SARIF_FILE"
+
+          COUNT=$(jq '
+            [
+              .runs[] as $run
+              | (
+                  ($run.tool.driver.rules // []) +
+                  [$run.tool.extensions[]?.rules[]?]
+                ) as $rules
+
+              | $run.results[]? as $result
+
+              | (
+                  [$rules[] | select(.id == $result.ruleId)][0] // {}
+                ) as $rule
+
+              | select(
+                  (
+                    [
+                      ($rule.properties.tags // [])[],
+                      ($result.properties.tags // [])[]
+                    ]
+                    | any(test("external/cwe|CWE-[0-9]+"; "i"))
+                  )
+                  or
+                  (($result.message.text // "") | test("CWE-[0-9]+"; "i"))
+                  or
+                  (($result.ruleId // "") | test("CWE-[0-9]+"; "i"))
+                )
+            ]
+            | length
+          ' "$SARIF_FILE")
+
+          echo "Найдено CWE: $COUNT"
+
+          if [ "$COUNT" -gt 0 ]; then
+            echo "::error::Security Gate FAILED: обнаружено $COUNT CWE"
+            exit 1
+          fi
+
+          echo "Security Gate PASSED: CWE не обнаружено."
